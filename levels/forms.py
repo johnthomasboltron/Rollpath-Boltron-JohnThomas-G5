@@ -4,6 +4,10 @@ from .models import Level, LevelElement
 
 class LevelForm(forms.ModelForm):
 
+    def __init__(self, *args, **kwargs):
+        self.creator = kwargs.pop("creator", None)
+        super().__init__(*args, **kwargs)
+
     class Meta:
         model = Level
         fields = [
@@ -30,6 +34,19 @@ class LevelForm(forms.ModelForm):
                 "max": 50
             }),
         }
+
+    def clean_title(self):
+        title = self.cleaned_data["title"]
+
+        if self.creator and Level.objects.filter(
+            creator=self.creator,
+            title__iexact=title
+        ).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError(
+                "You already have a level with this title."
+            )
+
+        return title
 
     def clean_grid_width(self):
         width = self.cleaned_data["grid_width"]

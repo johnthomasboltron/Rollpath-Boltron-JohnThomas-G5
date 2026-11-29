@@ -76,6 +76,22 @@ class LevelManagementTests(TestCase):
 
         self.assertEqual(response.status_code, 403)
 
+    def test_tester_cannot_access_level_list(self):
+        self.client.login(username="tester1", password="TestPass123!")
+
+        response = self.client.get(reverse("level_list"))
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_tester_cannot_view_level_detail(self):
+        self.client.login(username="tester1", password="TestPass123!")
+
+        response = self.client.get(
+            reverse("level_detail", args=[self.level.pk])
+        )
+
+        self.assertEqual(response.status_code, 403)
+
     def test_user_cannot_view_another_users_level(self):
         self.client.login(username="creator2", password="TestPass123!")
 
