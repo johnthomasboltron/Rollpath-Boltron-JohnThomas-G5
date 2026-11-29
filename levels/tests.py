@@ -137,3 +137,18 @@ class LevelManagementTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 404)
+
+    def test_delete_rejects_post_without_csrf_token(self):
+        from django.test import Client
+
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.force_login(self.creator)
+
+        response = csrf_client.post(
+            reverse("level_delete", args=[self.level.pk])
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(
+            Level.objects.filter(pk=self.level.pk).exists()
+        )
