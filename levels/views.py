@@ -17,9 +17,15 @@ def creator_required(user):
     return getattr(user, "role", None) == "CREATOR" or user.is_superuser
 
 
+
 @login_required
 def level_list(request):
-    levels = Level.objects.filter(creator=request.user).order_by("-created_at")
+    if not creator_required(request.user):
+        raise PermissionDenied
+
+    levels = Level.objects.filter(
+        creator=request.user
+    ).order_by("-created_at")
 
     return render(request, "levels/level_list.html", {
         "levels": levels
@@ -32,7 +38,7 @@ def level_create(request):
         raise PermissionDenied
 
     if request.method == "POST":
-        form = LevelForm(request.POST)
+        form = LevelForm(request.POST, creator=request.user)
 
         if form.is_valid():
             level = form.save(commit=False)
@@ -43,7 +49,7 @@ def level_create(request):
             return redirect("level_detail", pk=level.pk)
 
     else:
-        form = LevelForm()
+        form = LevelForm(creator=request.user)
 
     return render(request, "levels/level_form.html", {
         "form": form,
@@ -74,7 +80,11 @@ def level_update(request, pk):
         raise PermissionDenied
 
     if request.method == "POST":
-        form = LevelForm(request.POST, instance=level)
+        form = LevelForm(
+            request.POST,
+            instance=level,
+            creator=request.user
+        )
 
         if form.is_valid():
             form.save()
@@ -82,7 +92,7 @@ def level_update(request, pk):
             return redirect("level_detail", pk=level.pk)
 
     else:
-        form = LevelForm(instance=level)
+        form = LevelForm(instance=level, creator=request.user)
 
     return render(request, "levels/level_form.html", {
         "form": form,
@@ -137,6 +147,19 @@ def level_publish(request, pk):
 
     return redirect("level_detail", pk=level.pk)
 
+@login_required
+def level_detail(request, pk):
+    if not creator_required(request.user):
+        raise PermissionDenied
+
+    level = get_object_or_404(Level, pk=pk)
+
+    if level.creator != request.user and not request.user.is_superuser:
+        raise PermissionDenied
+
+    return render(request, "levels/level_detail.html", {
+        "level": level
+    })
 
 @login_required
 def level_editor(request, pk):
