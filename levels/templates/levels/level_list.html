@@ -1,39 +1,113 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>My Levels | Rollpath</title>
-</head>
-<body>
-    <h1>My Levels</h1>
+
+{% extends "base.html" %}
+
+{% block title %}Level Library | Rollpath{% endblock %}
+
+{% block content %}
+<main class="library-content">
+
+    <header class="library-header">
+        <div>
+            <p class="eyebrow">ROLLPATH GAME STUDIO / PROJECTS</p>
+            <h1>Level Library</h1>
+            <p class="library-subtitle">
+                Your collection of physics-puzzle creations.
+                Choose a level to continue working on it.
+            </p>
+        </div>
+
+        <a href="{% url 'level_create' %}" class="library-create-button">
+            <span aria-hidden="true">+</span>
+            Create New Level
+        </a>
+    </header>
 
     {% if messages %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
+        <div class="library-messages">
+            {% for message in messages %}
+                <div class="library-message">{{ message }}</div>
+            {% endfor %}
+        </div>
     {% endif %}
 
-    <a href="{% url 'level_create' %}">Create New Level</a>
-
-    <hr>
-
-    {% for level in levels %}
-        <div>
-            <h2>
-                <a href="{% url 'level_detail' level.pk %}">
-                    {{ level.title }}
-                </a>
-            </h2>
-
-            <p>{{ level.description|default:"No description." }}</p>
-            <p>Board: {{ level.grid_width }} × {{ level.grid_height }}</p>
-            <p>Status: {{ level.get_status_display }}</p>
-            <p>Created: {{ level.created_at }}</p>
+    <section>
+        <div class="library-section-heading">
+            <h2>Your Projects</h2>
+            <span class="board-size-label">LEVEL COLLECTION</span>
         </div>
-        <hr>
-    {% empty %}
-        <p>You haven't created any levels yet.</p>
-    {% endfor %}
 
-    <a href="{% url 'dashboard' %}">Back to Dashboard</a>
-</body>
-</html>
+        {% for level in levels %}
+            {% if forloop.first %}
+                <div class="library-grid">
+            {% endif %}
+
+            <article class="level-card">
+
+                <div class="level-card-art" aria-hidden="true">
+                    <div class="level-art-blocks">
+                        {% for i in "123456789012345" %}
+                            <span></span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="level-card-body">
+                    <h3 class="level-card-title">
+                        <a href="{% url 'level_detail' level.pk %}">
+                            {{ level.title }}
+                        </a>
+                    </h3>
+
+                    <p class="level-card-description">
+                        {{ level.description|default:"No description." }}
+                    </p>
+
+                    <div class="level-card-meta">
+                        <span>
+                            GRID: {{ level.grid_width }} × {{ level.grid_height }}
+                        </span>
+                        <span>
+                            {{ level.created_at|date:"M d, Y" }}
+                        </span>
+                    </div>
+
+                    <div class="level-card-footer">
+                        <span class="level-status">
+                            {{ level.get_status_display }}
+                        </span>
+
+                        <a href="{% url 'level_detail' level.pk %}"
+                           class="level-open-link">
+                            Open Level →
+                        </a>
+                    </div>
+                </div>
+
+            </article>
+
+            {% if forloop.last %}
+                </div>
+            {% endif %}
+
+        {% empty %}
+            <div class="library-empty">
+                <div class="library-empty-mark">▦</div>
+                <h2>Your library is empty</h2>
+                <p>
+                    You haven't created any levels yet.
+                    Start building your first physics-puzzle challenge!
+                </p>
+                <a href="{% url 'level_create' %}"
+                   class="library-create-button">
+                    + Create Your First Level
+                </a>
+            </div>
+        {% endfor %}
+    </section>
+
+    <a href="{% url 'dashboard' %}" class="library-back-link">
+        ← Back to Dashboard
+    </a>
+
+</main>
+{% endblock %}

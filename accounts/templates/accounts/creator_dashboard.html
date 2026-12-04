@@ -1,23 +1,62 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Creator Dashboard | Rollpath</title>
-</head>
-<body>
-    <h1>Creator Dashboard</h1>
-    <h1>Welcome, {{ user.profile.display_name }}!</h1>
+{% block title %}Creator Dashboard | Rollpath{% endblock %}
 
-    <p>Design, simulate, and publish your physics-puzzle levels.</p>
+{% block content %}
+<main class="dashboard-content">
+    <section class="welcome-section">
+        <div class="welcome-copy">
+            <p class="eyebrow">CREATOR WORKSPACE</p>
 
-    <a href="{% url 'profile' %}">My Profile</a>
-    <br>
-    <a href="{% url 'level_list' %}">My Levels</a>
+            <h1>
+                Welcome back, {{ user.profile.display_name|default:user.username }}.
+            </h1>
 
-    <form method="POST" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit">Logout</button>
-    </form>
-</body>
-</html>
+            <p class="welcome-description">
+                Design, simulate, and publish your physics-puzzle levels.
+                Your next creation starts here.
+            </p>
+
+            <a href="{% url 'level_list' %}" class="primary-button">
+                Explore My Levels <span aria-hidden="true">→</span>
+            </a>
+        </div>
+
+        <div class="welcome-decoration" aria-hidden="true">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="orbit-core"></div>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">YOUR WORKSPACE</p>
+                <h2>Quick Access</h2>
+            </div>
+        </div>
+
+        <div class="quick-access-grid">
+            <a href="{% url 'level_list' %}" class="access-card">
+                <span class="card-icon">▦</span>
+                <h3>My Levels</h3>
+                <p>View and manage your physics-puzzle creations.</p>
+                <span class="card-arrow">Explore levels →</span>
+            </a>
+
+            <a href="{% url 'profile' %}" class="access-card">
+                <span class="card-icon">◉</span>
+                <h3>My Profile</h3>
+                <p>View and manage your creator profile.</p>
+                <span class="card-arrow">View profile →</span>
+            </a>
+        </div>
+    </section>
+
+    <footer class="dashboard-footer">
+        <span>ROLLPATH</span>
+        <span>Build. Experiment. Play.</span>
+    </footer>
+</main>
+{% endblock %}
