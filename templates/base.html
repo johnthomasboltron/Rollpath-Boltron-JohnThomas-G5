@@ -1,0 +1,50 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Rollpath{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/rollpath.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-shell">
+
+        <header class="topbar">
+            <a href="{% url 'level_list' %}" class="brand">
+                <span class="brand-mark">R</span>
+                <span>ROLLPATH</span>
+            </a>
+
+            <nav class="topbar-nav">
+                <a href="{% url 'level_list' %}" class="nav-link">
+                    My Levels
+                </a>
+
+                <a href="{% url 'profile' %}" class="nav-link">
+                    My Profile
+                </a>
+            </nav>
+
+            {% if user.is_authenticated %}
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-button">
+                        Log out
+                    </button>
+                </form>
+            {% endif %}
+        </header>
+
+        {% block content %}{% endblock %}
+
+        {% block extra_js %}{% endblock %}
+
+    </div>
+</body>
+</html>

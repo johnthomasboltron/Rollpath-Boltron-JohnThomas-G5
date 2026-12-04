@@ -1,272 +1,266 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Level Editor | Rollpath</title>
-</head>
-<body>
-<style>
-    .editor-container {
-        max-width: 1400px;
-        margin: 30px auto;
-        padding: 20px;
-    }
+{% extends "base.html" %}
 
-    .editor-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 15px;
-        margin-bottom: 25px;
-    }
+{% block title %}{{ level.title }} | Rollpath Editor{% endblock %}
 
-    .editor-layout {
-        display: grid;
-        grid-template-columns: 200px minmax(300px, 1fr) 230px;
-        gap: 20px;
-        align-items: start;
-    }
+{% block content %}
+<main class="editor-container">
 
-    .editor-panel {
-        background: white;
-        border: 1px solid #ddd;
-        border-radius: 10px;
-        padding: 16px;
-    }
-
-    .board-wrapper {
-        overflow: auto;
-        background: #e9edf2;
-        border-radius: 10px;
-        padding: 20px;
-    }
-
-    .game-board {
-        display: grid;
-        grid-template-columns: repeat(var(--grid-width), 32px);
-        grid-template-rows: repeat(var(--grid-height), 32px);
-        width: max-content;
-        margin: auto;
-        background: white;
-        border: 2px solid #333;
-    }
-
-    .grid-cell {
-        width: 32px;
-        height: 32px;
-        border: 1px solid #d5d9df;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 16px;
-        box-sizing: border-box;
-    }
-
-    .element-wall {
-        background: #64748b;
-    }
-
-    .element-hazard {
-        background: #ef4444;
-    }
-
-    .element-checkpoint {
-        background: #22c55e;
-    }
-
-    .element-zone {
-        background: #3b82f6;
-    }
-
-    .element-form {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .element-form input,
-    .element-form select,
-    .element-form button {
-        padding: 9px;
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    .element-list {
-        padding-left: 18px;
-    }
-
-    .element-list li {
-        margin-bottom: 8px;
-    }
-
-    .back-link {
-        display: inline-block;
-        margin-top: 20px;
-    }
-
-    @media (max-width: 900px) {
-        .editor-layout {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    .board-cell {
-        cursor: crosshair;
-    }
-
-    .board-cell.selected {
-        outline: 3px solid #f59e0b;
-        outline-offset: -3px;
-    }
-</style>
-
-<div class="editor-container">
-
-    <div class="editor-header">
+    <header class="editor-header">
         <div>
+            <p class="eyebrow">ROLLPATH GAME STUDIO / LEVEL DESIGN</p>
             <h1>Level Editor</h1>
             <h3>{{ level.title }}</h3>
             <p>
-                Board: {{ level.grid_width }} × {{ level.grid_height }}
+                BOARD SIZE: {{ level.grid_width }} × {{ level.grid_height }}
             </p>
         </div>
 
-        <a href="{% url 'level_detail' level.pk %}">
-            Back to Level Details
+        <a class="editor-back-link"
+           href="{% url 'level_detail' level.pk %}">
+            ← Back to Level Details
         </a>
-    </div>
+    </header>
 
     {% if messages %}
         {% for message in messages %}
-            <p>{{ message }}</p>
+            <div class="editor-message">{{ message }}</div>
         {% endfor %}
     {% endif %}
 
-    <div class="editor-layout">
+    <section class="editor-layout">
 
+        <!-- LEFT: ELEMENT PALETTE -->
         <aside class="editor-panel">
-            <h3>Element Palette</h3>
+            <h3 class="panel-heading">Element Palette</h3>
 
-            <p>Wall — Blocks movement</p>
-            <p>Hazard — Dangerous obstacle</p>
-            <p>Checkpoint — Safe point</p>
-            <p>Zone — Special area</p>
+            <p class="panel-subheading">Available elements</p>
 
-            <hr>
+            <div class="palette-list">
+                <div class="palette-item">
+                    <span class="palette-swatch swatch-wall">■</span>
+                    <span>
+                        <span class="palette-name">Wall</span>
+                        <span class="palette-description">Blocks movement</span>
+                    </span>
+                </div>
 
-            <h3>Add Element</h3>
+                <div class="palette-item">
+                    <span class="palette-swatch swatch-hazard">!</span>
+                    <span>
+                        <span class="palette-name">Hazard</span>
+                        <span class="palette-description">Dangerous obstacle</span>
+                    </span>
+                </div>
+
+                <div class="palette-item">
+                    <span class="palette-swatch swatch-checkpoint">✓</span>
+                    <span>
+                        <span class="palette-name">Checkpoint</span>
+                        <span class="palette-description">Marks a safe point</span>
+                    </span>
+                </div>
+
+                <div class="palette-item">
+                    <span class="palette-swatch swatch-zone">Z</span>
+                    <span>
+                        <span class="palette-name">Zone</span>
+                        <span class="palette-description">Special area</span>
+                    </span>
+                </div>
+            </div>
+
+            <hr class="panel-divider">
+
+            <h3 class="panel-heading">Add Element</h3>
+            <p class="palette-description">
+                Configure an element and add it to your level.
+            </p>
 
             <form method="POST" class="element-form">
                 {% csrf_token %}
-
                 {{ form.as_p }}
-
-                <button type="submit">Add Element</button>
+                <button type="submit">+ Add Element</button>
             </form>
         </aside>
 
-        <main class="board-wrapper">
-            <h3>Game Board</h3>
-
-            <div class="game-board"
-                 style="--grid-width: {{ level.grid_width }}; --grid-height: {{ level.grid_height }};">
-
-                {% for row in board_rows %}   
-                    {% for element in row %}
-                        {% if element %}
-                            <div class="grid-cell board-cell element-{{ element.element_type.name|lower }}"
-                                data-x="{{ forloop.counter0 }}"
-                                data-y="{{ forloop.parentloop.counter0 }}"
-                                title="{{ element.element_type }}">
-                              {% if element.element_type.name == "WALL" %}
-                                  ■
-                              {% elif element.element_type.name == "HAZARD" %}
-                                  !
-                             {% elif element.element_type.name == "CHECKPOINT" %}
-                                 ✓
-                             {% elif element.element_type.name == "ZONE" %}
-                                 Z
-                             {% endif %}
-                           </div>
-                     {% else %}
-                        <div class="grid-cell board-cell"
-                            data-x="{{ forloop.counter0 }}"
-                            data-y="{{ forloop.parentloop.counter0 }}">
-                        </div>
-                    {% endif %}
-                {% endfor %}
-            {% endfor %}
-
-
+        <!-- CENTER: LEVEL CANVAS -->
+        <section class="board-wrapper">
+            <div class="board-toolbar">
+                <h3>Level Canvas</h3>
+                <span class="board-size-label">
+                    {{ level.grid_width }} × {{ level.grid_height }} GRID
+                </span>
             </div>
-        </main>
 
-        <aside class="editor-panel">
-            <h3>Placed Elements</h3>
+            <div class="board-scroll">
+                <div class="game-board"
+                     style="--grid-width: {{ level.grid_width }}; --grid-height: {{ level.grid_height }};">
+
+                    {% for row in board_rows %}
+                        {% for element in row %}
+                            {% if element %}
+                                <div
+                                    class="grid-cell board-cell element-{{ element.element_type.name|lower }}"
+                                    data-x="{{ forloop.counter0 }}"
+                                    data-y="{{ forloop.parentloop.counter0 }}"
+                                    title="{{ element.element_type }}"
+                                >
+                                    {% if element.element_type.name == "WALL" %}
+                                        ■
+                                    {% elif element.element_type.name == "HAZARD" %}
+                                        !
+                                    {% elif element.element_type.name == "CHECKPOINT" %}
+                                        ✓
+                                    {% elif element.element_type.name == "ZONE" %}
+                                        Z
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <div
+                                    class="grid-cell board-cell"
+                                    data-x="{{ forloop.counter0 }}"
+                                    data-y="{{ forloop.parentloop.counter0 }}"
+                                    title="Empty cell"
+                                ></div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+
+                </div>
+            </div>
+
+            <p class="palette-description">
+                <span style="color: var(--accent);">●</span>
+                Select a grid cell to set the X and Y coordinates
+                in the Add Element form.
+            </p>
+        </section>
+
+        <!-- RIGHT: ELEMENT INSPECTOR -->
+        <aside class="editor-panel inspector-panel">
+            <h3 class="panel-heading">Placed Elements</h3>
+            <p class="panel-subheading">Level inspector</p>
 
             {% if elements %}
                 <ul class="element-list">
                     {% for element in elements %}
-                        <li>
-                            <strong>{{ element.element_type }}</strong>
-                            <br>
-                            Position: {{ element.pos_x }}, {{ element.pos_y }}
-                            <br>
-                            Size: {{ element.width }} × {{ element.height }}
+                        <li class="element-entry">
+
+                            <div class="element-entry-title">
+                                {{ element.element_type }}
+                            </div>
+
+                            <div class="element-entry-meta">
+                                POSITION: {{ element.pos_x }}, {{ element.pos_y }}
+                                <br>
+                                SIZE: {{ element.width }} × {{ element.height }}
+                            </div>
 
                             <form method="POST"
-                                action="{% url 'level_element_move' level.pk element.pk %}">
+                                  class="inspector-form"
+                                  action="{% url 'level_element_move' level.pk element.pk %}">
                                 {% csrf_token %}
 
-                                <label>New X:</label>
-                                <input type="number" name="pos_x"
-                                    min="0" value="{{ element.pos_x }}" required>
+                                <p class="panel-subheading">Move element</p>
 
-                                <label>New Y:</label>
-                                <input type="number" name="pos_y"
-                                    min="0" value="{{ element.pos_y }}" required>
+                                <div class="inspector-pair">
+                                    <div>
+                                        <label for="move-x-{{ element.pk }}">X Position</label>
+                                        <input
+                                            id="move-x-{{ element.pk }}"
+                                            type="number"
+                                            name="pos_x"
+                                            min="0"
+                                            value="{{ element.pos_x }}"
+                                            required
+                                        >
+                                    </div>
 
-                                <button type="submit">Move</button>
+                                    <div>
+                                        <label for="move-y-{{ element.pk }}">Y Position</label>
+                                        <input
+                                            id="move-y-{{ element.pk }}"
+                                            type="number"
+                                            name="pos_y"
+                                            min="0"
+                                            value="{{ element.pos_y }}"
+                                            required
+                                        >
+                                    </div>
+                                </div>
+
+                                <button type="submit">Update Position</button>
                             </form>
 
                             <form method="POST"
-                                action="{% url 'level_element_delete' level.pk element.pk %}"
-                                onsubmit="return confirm('Remove this element?');">
+                                  class="inspector-form"
+                                  action="{% url 'level_element_resize' level.pk element.pk %}">
                                 {% csrf_token %}
-                                <button type="submit">Remove</button>
+
+                                <p class="panel-subheading">Resize element</p>
+
+                                <div class="inspector-pair">
+                                    <div>
+                                        <label for="resize-width-{{ element.pk }}">Width</label>
+                                        <input
+                                            id="resize-width-{{ element.pk }}"
+                                            type="number"
+                                            name="width"
+                                            min="1"
+                                            value="{{ element.width }}"
+                                            required
+                                        >
+                                    </div>
+
+                                    <div>
+                                        <label for="resize-height-{{ element.pk }}">Height</label>
+                                        <input
+                                            id="resize-height-{{ element.pk }}"
+                                            type="number"
+                                            name="height"
+                                            min="1"
+                                            value="{{ element.height }}"
+                                            required
+                                        >
+                                    </div>
+                                </div>
+
+                                <button type="submit">Update Size</button>
                             </form>
+
                             <form method="POST"
-                                action="{% url 'level_element_resize' level.pk element.pk %}">
+                                  class="inspector-form"
+                                  action="{% url 'level_element_delete' level.pk element.pk %}"
+                                  onsubmit="return confirm('Remove this element?');">
                                 {% csrf_token %}
-
-                                <label>New Width:</label>
-                                <input type="number" name="width"
-                                    min="1" value="{{ element.width }}" required>
-
-                                <label>New Height:</label>
-                                <input type="number" name="height"
-                                    min="1" value="{{ element.height }}" required>
-
-                                <button type="submit">Resize</button>
+                                <button type="submit" class="danger-button">
+                                    Remove Element
+                                </button>
                             </form>
+
                         </li>
                     {% endfor %}
                 </ul>
             {% else %}
-                <p>No elements placed yet.</p>
+                <div class="empty-state">
+                    No elements placed yet.
+                    <br>
+                    Add your first element using the palette.
+                </div>
             {% endif %}
         </aside>
 
-    </div>
+    </section>
 
-    <a class="back-link" href="{% url 'level_detail' level.pk %}">
-        ← Back to Level Details
+    <a class="back-link editor-bottom-link"
+       href="{% url 'level_detail' level.pk %}">
+        ← Return to Level Details
     </a>
 
-</div>
+</main>
+{% endblock %}
 
+{% block extra_js %}
 <script>
     const boardCells = document.querySelectorAll(".board-cell");
     const xInput = document.getElementById("id_pos_x");
@@ -274,14 +268,17 @@
 
     boardCells.forEach(cell => {
         cell.addEventListener("click", () => {
+            if (!xInput || !yInput) return;
+
             xInput.value = cell.dataset.x;
             yInput.value = cell.dataset.y;
 
-            boardCells.forEach(item => item.classList.remove("selected"));
+            boardCells.forEach(item => {
+                item.classList.remove("selected");
+            });
+
             cell.classList.add("selected");
         });
     });
 </script>
-
-</body>
-</html>
+{% endblock %}
