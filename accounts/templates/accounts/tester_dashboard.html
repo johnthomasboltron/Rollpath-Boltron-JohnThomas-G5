@@ -1,18 +1,56 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Tester Dashboard | Rollpath</title>
-</head>
-<body>
-    <h1>Tester Dashboard</h1>
-    <h1>Welcome, {{ user.profile.display_name }}!</h1>
-    <p>Explore levels, playtest, rate, and share feedback.</p>
-    <a href="{% url 'profile' %}">My Profile</a>
 
-    <form method="POST" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit">Logout</button>
-    </form>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Tester Dashboard | Rollpath{% endblock %}
+
+{% block content %}
+<main class="dashboard-content">
+    <section class="welcome-section">
+        <div class="welcome-copy">
+            <p class="eyebrow">PLAYTESTER WORKSPACE</p>
+            <h1>Welcome back, {{ user.profile.display_name|default:user.username }}.</h1>
+            <p class="welcome-description">
+                Discover new physics-puzzle challenges, test community
+                creations, and help make Rollpath better.
+            </p>
+            <a href="{% url 'level_list' %}" class="primary-button">
+                Explore Levels <span aria-hidden="true">→</span>
+            </a>
+        </div>
+
+        <div class="welcome-decoration" aria-hidden="true">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="orbit-core"></div>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <p class="eyebrow">PLAYTESTING</p>
+            <h2>Your Workspace</h2>
+        </div>
+
+        <div class="quick-access-grid">
+            <a href="{% url 'level_list' %}" class="access-card">
+                <span class="card-icon">▦</span>
+                <h3>Explore Levels</h3>
+                <p>Discover and play physics-puzzle creations.</p>
+                <span class="card-arrow">Browse levels →</span>
+            </a>
+
+            <a href="{% url 'profile' %}" class="access-card">
+                <span class="card-icon">◉</span>
+                <h3>My Profile</h3>
+                <p>View and manage your tester profile.</p>
+                <span class="card-arrow">View profile →</span>
+            </a>
+        </div>
+    </section>
+
+    <footer class="dashboard-footer">
+        <span>ROLLPATH</span>
+        <span>Build. Experiment. Play.</span>
+    </footer>
+</main>
+{% endblock %}

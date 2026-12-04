@@ -1,18 +1,56 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Admin Dashboard | Rollpath</title>
-</head>
-<body>
-    <h1>Admin Dashboard</h1>
-    <h1>Welcome, {{ user.profile.display_name }}!</h1>
-    <p>Manage users and moderate Rollpath content.</p>
-    <a href="{% url 'profile' %}">My Profile</a>
 
-    <form method="POST" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit">Logout</button>
-    </form>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | Rollpath{% endblock %}
+
+{% block content %}
+<main class="dashboard-content">
+    <section class="welcome-section">
+        <div class="welcome-copy">
+            <p class="eyebrow">ADMINISTRATION</p>
+            <h1>Welcome, {{ user.profile.display_name|default:user.username }}.</h1>
+            <p class="welcome-description">
+                Oversee the Rollpath community, manage users,
+                and help keep the platform running smoothly.
+            </p>
+            <a href="{% url 'profile' %}" class="primary-button">
+                View My Profile <span aria-hidden="true">→</span>
+            </a>
+        </div>
+
+        <div class="welcome-decoration" aria-hidden="true">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="orbit-core"></div>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <p class="eyebrow">ADMIN WORKSPACE</p>
+            <h2>Management Overview</h2>
+        </div>
+
+        <div class="quick-access-grid">
+            <a href="{% url 'profile' %}" class="access-card">
+                <span class="card-icon">◉</span>
+                <h3>My Profile</h3>
+                <p>View and manage your administrator profile.</p>
+                <span class="card-arrow">View profile →</span>
+            </a>
+
+            <div class="access-card">
+                <span class="card-icon">⚙</span>
+                <h3>Platform Management</h3>
+                <p>Administrator workspace for overseeing Rollpath.</p>
+                <span class="card-arrow">Management workspace</span>
+            </div>
+        </div>
+    </section>
+
+    <footer class="dashboard-footer">
+        <span>ROLLPATH</span>
+        <span>Build. Experiment. Play.</span>
+    </footer>
+</main>
+{% endblock %}
