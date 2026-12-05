@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-container admin-users-page">
+
+    <div class="page-header">
+        <div>
+            <h1>User Management</h1>
+            <p>View and manage registered Rollpath accounts.</p>
+        </div>
+
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <section class="admin-users-panel">
+
+        <div class="admin-users-header">
+            <h2>Registered Users</h2>
+            <span>{{ users|length }} users</span>
+        </div>
+
+        {% if users %}
+            <div class="admin-users-table-wrapper">
+                <table class="admin-users-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Date Joined</th>
+                            <th>Account Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for account in users %}
+                            <tr>
+                                <td>{{ account.username }}</td>
+                                <td>{{ account.email }}</td>
+                                <td>{{ account.get_role_display }}</td>
+                                <td>{{ account.date_joined|date:"M d, Y" }}</td>
+                                <td>
+                                    {% if account.is_active %}
+                                        <span class="account-active">Active</span>
+                                    {% else %}
+                                        <span class="account-inactive">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if account.role != "ADMIN" and not account.is_superuser and account.pk != current_user_id %}
+                                        <form method="post" action="{% url 'admin_toggle_user_status' account.pk %}">
+                                            {% csrf_token %}
+
+                                            {% if account.is_active %}
+                                                <button type="submit" class="btn-deactivate">
+                                                    Deactivate
+                                                </button>
+                                            {% else %}
+                                                <button type="submit" class="btn-reactivate">
+                                                    Reactivate
+                                                </button>
+                                            {% endif %}
+                                        </form>
+                                    {% else %}
+                                        <span>Protected</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No registered users found.</p>
+        {% endif %}
+
+    </section>
+
+</div>
+{% endblock %}

@@ -61,6 +61,22 @@
                 </div>
 
                 <div class="palette-item">
+                    <span class="palette-swatch swatch-start">S</span>
+                    <span>
+                        <span class="palette-name">Start</span>
+                        <span class="palette-description">Player starting position</span>
+                    </span>
+                </div>
+
+                <div class="palette-item">
+                    <span class="palette-swatch swatch-goal">★</span>
+                    <span>
+                        <span class="palette-name">Goal</span>
+                        <span class="palette-description">Level finish point</span>
+                    </span>
+                </div>
+
+                <div class="palette-item">
                     <span class="palette-swatch swatch-zone">Z</span>
                     <span>
                         <span class="palette-name">Zone</span>
@@ -105,12 +121,16 @@
                                     data-y="{{ forloop.parentloop.counter0 }}"
                                     title="{{ element.element_type }}"
                                 >
-                                    {% if element.element_type.name == "WALL" %}
+                                    {% if element.element_type.name == "START" %}
+                                        S
+                                    {% elif element.element_type.name == "WALL" %}
                                         ■
                                     {% elif element.element_type.name == "HAZARD" %}
                                         !
                                     {% elif element.element_type.name == "CHECKPOINT" %}
                                         ✓
+                                    {% elif element.element_type.name == "GOAL" %}
+                                        ★
                                     {% elif element.element_type.name == "ZONE" %}
                                         Z
                                     {% endif %}

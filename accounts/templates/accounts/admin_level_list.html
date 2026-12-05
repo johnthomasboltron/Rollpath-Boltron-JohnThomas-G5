@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-container admin-users-page">
+
+    <div class="page-header">
+        <div>
+            <h1>Level Management</h1>
+            <p>View and moderate all levels created on Rollpath.</p>
+        </div>
+
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <section class="admin-users-panel">
+
+        <div class="admin-users-header">
+            <h2>All Levels</h2>
+            <span>{{ levels|length }} levels</span>
+        </div>
+
+        {% if levels %}
+            <div class="admin-users-table-wrapper">
+                <table class="admin-users-table">
+                    <thead>
+                        <tr>
+                            <th>Level Title</th>
+                            <th>Creator</th>
+                            <th>Date Created</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for level in levels %}
+                            <tr>
+                                <td>{{ level.title }}</td>
+                                <td>{{ level.creator.username }}</td>
+                                <td>{{ level.created_at|date:"M d, Y" }}</td>
+                                <td>
+                                    {% if level.status == "PUBLISHED" %}
+                                        <span class="account-active">Published</span>
+                                    {% else %}
+                                        <span class="account-inactive">Draft</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if level.status == "PUBLISHED" %}
+                                        <form method="post" action="{% url 'admin_unpublish_level' level.pk %}"
+                                            onsubmit="return confirm('Are you sure you want to unpublish this level?');">
+                                          {% csrf_token %}
+                                          <button type="submit" class="btn-deactivate">
+                                            Unpublish
+                                          </button>
+                                        </form>
+                                    {% else %}
+                                        <span>Not applicable</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No levels have been created yet.</p>
+        {% endif %}
+
+    </section>
+
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}{{ level.title }} | Rollpath{% endblock %}
+
+{% block content %}
+<main class="level-detail-page">
+    <section class="level-detail-header">
+        <p class="eyebrow">TESTER WORKSPACE / CHALLENGE</p>
+        <h1>{{ level.title }}</h1>
+        <p>{{ level.description|default:"No description provided." }}</p>
+    </section>
+
+    <section class="level-overview-card">
+        <div class="level-overview-heading">
+            <h2>Challenge Overview</h2>
+            <span class="level-status published">Published</span>
+        </div>
+
+        <div class="level-overview-grid">
+            <div>
+                <span>Board Size</span>
+                <strong>{{ level.grid_width }} × {{ level.grid_height }}</strong>
+            </div>
+
+            <div>
+                <span>Created By</span>
+                <strong>{{ level.creator.username }}</strong>
+            </div>
+
+            <div>
+                <span>Published</span>
+                <strong>{{ level.published_at|date:"M d, Y" }}</strong>
+            </div>
+
+            <div>
+                <span>Elements</span>
+                <strong>{{ level.elements.count }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <div class="play-action">
+        <h2>Ready to Play?</h2>
+
+        <p>
+            Take on this challenge and see if you can reach the goal!
+        </p>
+
+        <a href="{% url 'play_level' level.pk %}" class="btn btn-primary">
+            ▶ Play Level
+        </a>
+    </div>
+
+    <a href="{% url 'published_level_list' %}" class="profile-back">
+        ← Back to Browse Levels
+    </a>
+</main>
+{% endblock %}

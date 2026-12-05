@@ -1,18 +1,41 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Delete Level | Rollpath</title>
-</head>
-<body>
-    <h1>Delete Level</h1>
+{% extends "base.html" %}
 
-    <p>Are you sure you want to delete "{{ level.title }}"?</p>
+{% block title %}Delete Level | Rollpath{% endblock %}
 
-    <form method="POST">
-        {% csrf_token %}
-        <button type="submit">Yes, Delete</button>
-    </form>
+{% block content %}
+<main class="delete-page">
 
-    <a href="{% url 'level_detail' level.pk %}">Cancel</a>
-</body>
-</html>
+    <section class="delete-card">
+        <div class="delete-icon">!</div>
+
+        <p class="eyebrow">LEVEL MANAGEMENT</p>
+        <h1>Delete Level?</h1>
+
+        <p class="delete-description">
+            Are you sure you want to delete
+            <strong>"{{ level.title }}"</strong>?
+        </p>
+
+        <p class="delete-warning">
+            This action cannot be undone. All elements belonging to this
+            level will also be deleted.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="delete-actions">
+                <button type="submit" class="danger-button">
+                    Yes, Delete Level
+                </button>
+
+                <a href="{% url 'level_detail' level.pk %}"
+                   class="secondary-button">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </section>
+
+</main>
+{% endblock %}

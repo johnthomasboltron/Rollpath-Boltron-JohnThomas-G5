@@ -1,32 +1,30 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register | Rollpath</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h1>Join Rollpath</h1>
-    <p>Create your account to get started.</p>
+{% block title %}Register | Rollpath{% endblock %}
 
-    {% if messages %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endif %}
+{% block content %}
+<section class="auth-container">
+    <div class="auth-card">
+        <h1>Join Rollpath</h1>
+        <p>Create your account to get started.</p>
 
-    <form method="POST">
-        {% csrf_token %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
 
-        {{ form.as_p }}
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
 
-        <button type="submit">Create Account</button>
-    </form>
+            <button type="submit">Create Account</button>
+        </form>
 
-    <p>Already have an account? 
-        <a href="{% url 'login' %}">Login here</a>
-    </p>
-
-</body>
-</html>
+        <p>
+            Already have an account?
+            <a href="{% url 'login' %}">Login here</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

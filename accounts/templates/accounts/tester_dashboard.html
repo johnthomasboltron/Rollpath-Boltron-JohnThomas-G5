@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Tester Dashboard | Rollpath{% endblock %}
@@ -13,7 +12,7 @@
                 Discover new physics-puzzle challenges, test community
                 creations, and help make Rollpath better.
             </p>
-            <a href="{% url 'level_list' %}" class="primary-button">
+            <a href="{% url 'published_level_list' %}" class="primary-button">
                 Explore Levels <span aria-hidden="true">→</span>
             </a>
         </div>
@@ -32,7 +31,7 @@
         </div>
 
         <div class="quick-access-grid">
-            <a href="{% url 'level_list' %}" class="access-card">
+            <a href="{% url 'published_level_list' %}" class="access-card">
                 <span class="card-icon">▦</span>
                 <h3>Explore Levels</h3>
                 <p>Discover and play physics-puzzle creations.</p>

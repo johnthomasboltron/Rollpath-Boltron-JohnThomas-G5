@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="page-header">
+        <div>
+            <h1>{{ level.title }}</h1>
+            <p>{{ level.description }}</p>
+            <p>{{ level.grid_width }} × {{ level.grid_height }} Board</p>
+        </div>
+
+        <a href="{% url 'published_level_detail' level.pk %}">
+            Back to Level Details
+        </a>
+    </div>
+  
+    <div class="play-layout">
+
+        <section class="play-area">
+
+        <div class="game-instructions">
+            <h2>How to Play</h2>
+
+            <p><strong>Move:</strong> Arrow Keys or WASD</p>
+            <p><strong>★ Goal:</strong> Reach the star to complete the level.</p>
+            <p><strong>! Hazard:</strong> Avoid hazards or return to your checkpoint.</p>
+            <p><strong>✓ Checkpoint:</strong> Saves your respawn position.</p>
+            <p><strong>■ Wall:</strong> Blocks your movement.</p>
+        </div>
+
+        <h2>Level Board</h2>
+             
+            <div
+                class="play-board"
+                id="play-board"
+                data-width="{{ level.grid_width }}"
+                data-height="{{ level.grid_height }}"
+                style="grid-template-columns: repeat({{ level.grid_width }}, 32px);"
+            >
+                {% for row in board_rows %}
+                    {% for element in row %}
+                        {% if element %}
+                            <div
+                                class="play-cell element-{{ element.element_type.name|lower }}"
+                                data-type="{{ element.element_type.name }}"
+                            >
+                                {% if element.element_type.name == "START" %}
+                                    <span class="player-ball"></span>
+                                {% elif element.element_type.name == "WALL" %}
+                                    ■
+                                {% elif element.element_type.name == "HAZARD" %}
+                                    !
+                                {% elif element.element_type.name == "CHECKPOINT" %}
+                                    ✓
+                                {% elif element.element_type.name == "GOAL" %}
+                                    ★
+                                {% elif element.element_type.name == "ZONE" %}
+                                    Z
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <div class="play-cell" data-type="EMPTY"></div>
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+            </div>
+
+        </section>
+
+        <div id="completion-message" class="completion-message" hidden>
+            <h2>🏆 Level Completed!</h2>
+            <p>You reached the goal. Great job!</p>
+
+            <button onclick="location.reload()" class="btn btn-primary">
+                Play Again
+            </button>
+
+            <a href="{% url 'published_level_list' %}" class="btn btn-secondary">
+                Browse More Levels
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const board = document.getElementById("play-board");
+
+    if (!board) return;
+
+    const width = Number(board.dataset.width);
+    const cells = Array.from(board.querySelectorAll(".play-cell"));
+
+    let currentCell = board.querySelector(".player-ball")?.parentElement;
+    const startCell = currentCell;
+    let checkpointCell = startCell;
+    let levelCompleted = false;
+    let isMoving = false;
+
+    if (!currentCell) return;
+
+    document.addEventListener("keydown", async (event) => {
+        const moves = {
+            ArrowUp: [0, -1],
+            w: [0, -1],
+            ArrowDown: [0, 1],
+            s: [0, 1],
+            ArrowLeft: [-1, 0],
+            a: [-1, 0],
+            ArrowRight: [1, 0],
+            d: [1, 0]
+        };
+
+        const move = moves[event.key];
+
+        if (!move || levelCompleted || isMoving) return;
+
+        event.preventDefault();
+
+        const currentIndex = cells.indexOf(currentCell);
+        const currentX = currentIndex % width;
+        const currentY = Math.floor(currentIndex / width);
+
+        const nextX = currentX + move[0];
+        const nextY = currentY + move[1];
+
+        const height = Number(board.dataset.height);
+
+        if (
+            nextX < 0 || nextX >= width ||
+            nextY < 0 || nextY >= height
+        ) return;
+
+        const nextCell = cells[nextY * width + nextX];
+
+        if (nextCell.dataset.type === "WALL") return;
+
+        const ball = currentCell.querySelector(".player-ball");
+
+        if (!ball) return;
+
+        isMoving = true;
+
+        const currentRect = currentCell.getBoundingClientRect();
+        const nextRect = nextCell.getBoundingClientRect();
+
+        const deltaX = nextRect.left - currentRect.left;
+        const deltaY = nextRect.top - currentRect.top;
+
+        await ball.animate(
+            [
+                {
+                    transform: "translate(0, 0) rotate(0deg)"
+                },
+                {
+                    transform: `translate(${deltaX}px, ${deltaY}px) rotate(360deg)`
+                }
+            ],
+            {
+                duration: 180,
+                easing: "ease-in-out"
+            }
+        ).finished;
+
+        nextCell.appendChild(ball);
+        currentCell = nextCell;
+
+        isMoving = false;
+
+        if (currentCell.dataset.type === "CHECKPOINT") {
+            checkpointCell = currentCell;
+        }
+
+        if (currentCell.dataset.type === "GOAL") {
+            levelCompleted = true;
+
+            document.getElementById("completion-message").hidden = false;
+
+            return;
+        }
+
+        if (currentCell.dataset.type === "HAZARD") {
+            checkpointCell.appendChild(ball);
+            currentCell = checkpointCell;
+        }
+    });
+});
+</script>
+{% endblock %}

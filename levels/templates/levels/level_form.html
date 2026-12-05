@@ -1,19 +1,33 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>{{ page_title }} | Rollpath</title>
-</head>
-<body>
-    <h1>{{ page_title }}</h1>
+{% extends "base.html" %}
 
-    <form method="POST">
-        {% csrf_token %}
+{% block title %}{{ page_title }} | Rollpath{% endblock %}
 
-        {{ form.as_p }}
+{% block content %}
+<main class="level-form-page">
 
-        <button type="submit">Save Level</button>
-    </form>
+    <section class="level-form-header">
+        <p class="eyebrow">CREATOR WORKSPACE</p>
+        <h1>{{ page_title }}</h1>
+        <p>Set up your physics-puzzle level before bringing it to life.</p>
+    </section>
 
-    <a href="{% url 'level_list' %}">Cancel</a>
-</body>
-</html>
+    <section class="level-form-card">
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="level-form-actions">
+                <button type="submit" class="primary-button">
+                    Save Level
+                </button>
+
+                <a href="{% url 'level_list' %}" class="secondary-button">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </section>
+
+</main>
+{% endblock %}

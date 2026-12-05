@@ -1,35 +1,36 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | Rollpath</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h1>Welcome Back to Rollpath</h1>
-    <p>Log in to continue.</p>
+{% block title %}Login | Rollpath{% endblock %}
 
-    {% if messages %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endif %}
+{% block content %}
+<section class="auth-container">
+    <div class="auth-card">
+        <h1>Welcome Back to Rollpath</h1>
+        <p>Log in to continue.</p>
 
-    {% if form.errors %}
-        <p>Invalid username or password. Please try again.</p>
-    {% endif %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
 
-    <form method="POST">
-        {% csrf_token %}
-        {{ form.as_p }}
+        {% if form.errors %}
+            <p class="message">
+                Invalid username or password. Please try again.
+            </p>
+        {% endif %}
 
-        <button type="submit">Login</button>
-    </form>
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
 
-    <p>Don't have an account?
-        <a href="{% url 'register' %}">Register here</a>
-    </p>
+            <button type="submit">Login</button>
+        </form>
 
-</body>
-</html>
+        <p>
+            Don't have an account?
+            <a href="{% url 'register' %}">Register here</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

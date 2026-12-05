@@ -17,7 +17,6 @@ def creator_required(user):
     return getattr(user, "role", None) == "CREATOR" or user.is_superuser
 
 
-
 @login_required
 def level_list(request):
     if not creator_required(request.user):
@@ -32,6 +31,82 @@ def level_list(request):
     })
 
 
+@login_required
+def published_level_list(request):
+    if getattr(request.user, "role", None) != "TESTER":
+        raise PermissionDenied
+
+    levels = Level.objects.filter(
+        status=Level.Status.PUBLISHED
+    ).select_related("creator").order_by("-published_at")
+
+    return render(request, "levels/published_level_list.html", {
+        "levels": levels
+    })
+
+@login_required
+def published_level_detail(request, pk):
+    if getattr(request.user, "role", None) != "TESTER":
+        raise PermissionDenied
+
+    level = get_object_or_404(
+        Level,
+        pk=pk,
+        status=Level.Status.PUBLISHED
+    )
+
+    return render(
+        request,
+        "levels/published_level_detail.html",
+        {"level": level}
+    )
+
+@login_required
+def play_level(request, pk):
+    if getattr(request.user, "role", None) != "TESTER":
+        raise PermissionDenied
+
+    level = get_object_or_404(
+        Level,
+        pk=pk,
+        status=Level.Status.PUBLISHED
+    )
+
+    elements = list(
+        level.elements.select_related(
+            "element_type"
+        ).order_by("pos_y", "pos_x")
+    )
+
+    board_rows = []
+
+    for y in range(level.grid_height):
+        row = []
+
+        for x in range(level.grid_width):
+            placed_element = next(
+                (
+                    element for element in elements
+                    if element.pos_x <= x < element.pos_x + element.width
+                    and element.pos_y <= y < element.pos_y + element.height
+                ),
+                None
+            )
+
+            row.append(placed_element)
+
+        board_rows.append(row)
+
+    return render(
+        request,
+        "levels/play_level.html",
+        {
+            "level": level,
+            "elements": elements,
+            "board_rows": board_rows,
+        }
+    )
+    
 @login_required
 def level_create(request):
     if not creator_required(request.user):
@@ -55,19 +130,6 @@ def level_create(request):
         "form": form,
         "page_title": "Create Level"
     })
-
-
-@login_required
-def level_detail(request, pk):
-    level = get_object_or_404(Level, pk=pk)
-
-    if level.creator != request.user and not request.user.is_superuser:
-        raise PermissionDenied
-
-    return render(request, "levels/level_detail.html", {
-        "level": level
-    })
-
 
 @login_required
 def level_update(request, pk):
@@ -132,10 +194,25 @@ def level_publish(request, pk):
 
     if request.method == "POST":
 
-        if not level.elements.exists():
+        has_start = level.elements.filter(
+            element_type__name="START"
+        ).exists()
+
+        has_goal = level.elements.filter(
+            element_type__name="GOAL"
+        ).exists()
+
+        if not has_start:
             messages.error(
                 request,
-                "You must add at least one element before publishing."
+                "Your level must have a START element before publishing."
+            )
+            return redirect("level_detail", pk=level.pk)
+
+        if not has_goal:
+            messages.error(
+                request,
+                "Your level must have a GOAL element before publishing."
             )
             return redirect("level_detail", pk=level.pk)
 

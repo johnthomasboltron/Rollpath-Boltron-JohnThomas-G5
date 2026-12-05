@@ -1,35 +1,96 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>{{ level.title }} | Rollpath</title>
-</head>
-<body>
-    <h1>{{ level.title }}</h1>
+{% extends "base.html" %}
+
+{% block title %}{{ level.title }} | Rollpath{% endblock %}
+
+{% block content %}
+<main class="level-detail-page">
+
+    <section class="level-detail-header">
+        <p class="eyebrow">CREATOR WORKSPACE</p>
+        <h1>{{ level.title }}</h1>
+        <p>{{ level.description|default:"No description provided." }}</p>
+    </section>
 
     {% if messages %}
         {% for message in messages %}
-            <p>{{ message }}</p>
+            <p class="message">{{ message }}</p>
         {% endfor %}
     {% endif %}
 
-    <p>{{ level.description|default:"No description." }}</p>
+    <section class="level-overview-card">
 
-    <p>Board: {{ level.grid_width }} × {{ level.grid_height }}</p>
-    <p>Status: {{ level.get_status_display }}</p>
-    <p>Created: {{ level.created_at }}</p>
+        <div class="level-overview-heading">
+            <h2>Level Overview</h2>
 
-    {% if level.status == "DRAFT" %}
-        <form method="POST" action="{% url 'level_publish' level.pk %}">
-            {% csrf_token %}
-            <button type="submit">Publish Level</button>
-        </form>
-    {% endif %}
+            {% if level.status == "PUBLISHED" %}
+                <span class="level-status published">Published</span>
+            {% else %}
+                <span class="level-status draft">Draft</span>
+            {% endif %}
+        </div>
 
-    <a href="{% url 'level_editor' level.pk %}">Open Level Editor</a>
-    <br>
+        <div class="level-overview-grid">
+            <div>
+                <span>Board Size</span>
+                <strong>{{ level.grid_width }} × {{ level.grid_height }}</strong>
+            </div>
 
-    <a href="{% url 'level_update' level.pk %}">Edit</a>
-    <a href="{% url 'level_delete' level.pk %}">Delete</a>
-    <a href="{% url 'level_list' %}">Back to My Levels</a>
-</body>
-</html>
+            <div>
+                <span>Created</span>
+                <strong>{{ level.created_at }}</strong>
+            </div>
+
+            <div>
+                <span>Elements</span>
+                <strong>{{ level.elements.count }}</strong>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="level-actions">
+        <h2>Level Actions</h2>
+
+        <div class="level-actions-grid">
+
+            <a href="{% url 'level_editor' level.pk %}" class="level-action-card">
+                <h3>Open Level Editor</h3>
+                <p>Add, move, resize, and arrange level elements.</p>
+                <span>Open Editor →</span>
+            </a>
+
+            <a href="{% url 'level_update' level.pk %}" class="level-action-card">
+                <h3>Edit Details</h3>
+                <p>Update your level title, description, and board size.</p>
+                <span>Edit Level →</span>
+            </a>
+
+            {% if level.status == "DRAFT" %}
+                <div class="level-action-card">
+                    <h3>Publish Level</h3>
+                    <p>Make your completed level available to testers.</p>
+
+                    <form method="POST" action="{% url 'level_publish' level.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="primary-button">
+                            Publish Level
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+
+            <a href="{% url 'level_delete' level.pk %}" class="level-action-card delete-action">
+                <h3>Delete Level</h3>
+                <p>Permanently remove this level.</p>
+                <span>Delete Level →</span>
+            </a>
+
+        </div>
+    </section>
+
+    <a href="{% url 'level_list' %}" class="profile-back">
+        ← Back to My Levels
+    </a>
+
+</main>
+{% endblock %}

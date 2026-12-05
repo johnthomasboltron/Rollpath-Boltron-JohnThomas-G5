@@ -53,9 +53,11 @@ class Level(models.Model):
 class ElementType(models.Model):
 
     class Type(models.TextChoices):
+        START = "START", "Start"
         WALL = "WALL", "Wall"
         HAZARD = "HAZARD", "Hazard"
         CHECKPOINT = "CHECKPOINT", "Checkpoint"
+        GOAL = "GOAL", "Goal"
         ZONE = "ZONE", "Zone"
 
     name = models.CharField(
