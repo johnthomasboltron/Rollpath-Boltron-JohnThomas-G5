@@ -1723,11 +1723,13 @@ button {
 .play-area {
     margin-top: 24px;
     overflow-x: auto;
+    width: 100%;
 }
 
 .play-board {
     display: grid;
     width: max-content;
+    margin: 0 auto;
     border: 2px solid #35444b;
     background: #17232b;
 }
@@ -1749,6 +1751,10 @@ button {
     border-radius: 14px;
     background: #172b35;
     border: 1px solid #245263;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .play-action h2 {
@@ -1793,21 +1799,31 @@ button {
 /* Play Level Layout */
 .play-layout {
     display: grid;
-    grid-template-columns: max-content minmax(280px, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 32px;
     align-items: start;
     margin-top: 24px;
+    position: relative;
 }
 
 /* Victory Panel */
 .completion-message {
-    align-self: start;
-    margin-top: 48px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+
+    text-align: center;
+    margin: 0;
     padding: 28px;
+    width: min(90%, 420px);
+    box-sizing: border-box;
+
     background: #172b35;
     border: 1px solid #35d9ff;
     border-radius: 16px;
-    box-shadow: 0 0 24px rgba(53, 217, 255, 0.12);
+    box-shadow: 0 0 24px rgba(53, 217, 255, 0.25);
 }
 
 .completion-message[hidden] {
@@ -2035,4 +2051,36 @@ button {
 
 .btn-reactivate:hover {
     background: rgba(53, 217, 255, 0.22);
+}
+
+/* PLACED ELEMENT SELECTION */
+
+.element-entry {
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.element-entry:hover {
+    border-color: var(--accent);
+}
+
+.element-entry.linked-active {
+    border: 2px solid var(--accent);
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.12);
+}
+
+.element-entry:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Highlight the matching canvas element */
+
+.board-cell.linked-selected {
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+    filter: brightness(1.4);
+    z-index: 2;
+    position: relative;
 }

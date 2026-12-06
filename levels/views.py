@@ -77,6 +77,18 @@ def play_level(request, pk):
             "element_type"
         ).order_by("pos_y", "pos_x")
     )
+    element_counts = {}
+
+    for element in elements:
+        element_type = element.element_type.name.title()
+
+        element_counts[element_type] = (
+            element_counts.get(element_type, 0) + 1
+        )
+
+        element.display_name = (
+            f"{element_type} {element_counts[element_type]}"
+        )
 
     board_rows = []
 
@@ -267,6 +279,19 @@ def level_editor(request, pk):
             "element_type"
         ).order_by("pos_y", "pos_x")
     )
+
+    element_counts = {}
+
+    for element in elements:
+        element_type = element.element_type.name.title()
+
+        element_counts[element_type] = (
+            element_counts.get(element_type, 0) + 1
+        )
+
+        element.display_name = (
+            f"{element_type} {element_counts[element_type]}"
+        )
 
     board_rows = []
 

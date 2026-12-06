@@ -119,7 +119,8 @@
                                     class="grid-cell board-cell element-{{ element.element_type.name|lower }}"
                                     data-x="{{ forloop.counter0 }}"
                                     data-y="{{ forloop.parentloop.counter0 }}"
-                                    title="{{ element.element_type }}"
+                                    data-element-id="{{ element.pk }}"
+                                    title="{{ element.display_name }}"
                                 >
                                     {% if element.element_type.name == "START" %}
                                         S
@@ -164,10 +165,16 @@
             {% if elements %}
                 <ul class="element-list">
                     {% for element in elements %}
-                        <li class="element-entry">
+                        <li
+                            class="element-entry"
+                            data-element-id="{{ element.pk }}"
+                            tabindex="0"
+                            role="button"
+                            title="Locate {{ element.display_name }} on the canvas"
+                        >
 
                             <div class="element-entry-title">
-                                {{ element.element_type }}
+                                {{ element.display_name }}
                             </div>
 
                             <div class="element-entry-meta">
@@ -280,24 +287,90 @@
 </main>
 {% endblock %}
 
+
 {% block extra_js %}
 <script>
     const boardCells = document.querySelectorAll(".board-cell");
     const xInput = document.getElementById("id_pos_x");
     const yInput = document.getElementById("id_pos_y");
+    const elementEntries = document.querySelectorAll(".element-entry");
 
+    function clearLinkedSelection() {
+        boardCells.forEach(cell => {
+            cell.classList.remove("linked-selected");
+        });
+
+        elementEntries.forEach(entry => {
+            entry.classList.remove("linked-active");
+        });
+    }
+
+    function selectElement(elementId) {
+        clearLinkedSelection();
+
+        const matchingCells = document.querySelectorAll(
+            `.board-cell[data-element-id="${elementId}"]`
+        );
+
+        const matchingEntry = document.querySelector(
+            `.element-entry[data-element-id="${elementId}"]`
+        );
+
+        matchingCells.forEach(cell => {
+            cell.classList.add("linked-selected");
+        });
+
+        if (matchingEntry) {
+            matchingEntry.classList.add("linked-active");
+            matchingEntry.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest"
+            });
+        }
+
+        if (matchingCells.length > 0) {
+            matchingCells[0].scrollIntoView({
+                behavior: "smooth",
+                block: "center",
+                inline: "center"
+            });
+        }
+    }
+
+    // Clicking a canvas cell
     boardCells.forEach(cell => {
         cell.addEventListener("click", () => {
-            if (!xInput || !yInput) return;
-
-            xInput.value = cell.dataset.x;
-            yInput.value = cell.dataset.y;
+            if (xInput && yInput) {
+                xInput.value = cell.dataset.x;
+                yInput.value = cell.dataset.y;
+            }
 
             boardCells.forEach(item => {
                 item.classList.remove("selected");
             });
 
             cell.classList.add("selected");
+
+            if (cell.dataset.elementId) {
+                selectElement(cell.dataset.elementId);
+            } else {
+                clearLinkedSelection();
+            }
+        });
+    });
+
+    // Clicking an inspector entry
+    elementEntries.forEach(entry => {
+        entry.addEventListener("click", () => {
+            selectElement(entry.dataset.elementId);
+        });
+
+        // Keyboard support: Enter or Space
+        entry.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                selectElement(entry.dataset.elementId);
+            }
         });
     });
 </script>
